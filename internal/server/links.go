@@ -19,6 +19,8 @@ import (
 var linkOffers = []core.Offer{
 	{Scope: "alerts:read", Name: "See your alerts", Description: "Read your alerts, where they come from and what happened to them, for your journal, dashboards and recaps."},
 	{Scope: "alerts:write", Name: "Send you alerts", Description: "Let another app put an alert in your inbox (it goes to your phone like any other, by your rules and quiet hours). It changes nothing else."},
+	// admin-only: Pocket Core issues it only for an admin (homelab.go)
+	{Scope: homelabOffer.Scope, Name: homelabOffer.Name, Description: homelabOffer.Description},
 }
 
 // portable is what Pocket Move may copy out and bring in for a person
@@ -55,7 +57,10 @@ var linkRoutes = []linkRoute{
 	{"GET", regexp.MustCompile(`^/api/v1/alerts/\d+$`), "alerts:read"},
 	{"GET", regexp.MustCompile(`^/api/v1/(day|summary)/\d{4}-\d{2}-\d{2}$`), "alerts:read"},
 	{"POST", regexp.MustCompile(`^/api/v1/alerts$`), "alerts:write"},
+	{"GET", regexp.MustCompile(`^` + homelabPath + `$`), scopeHomelab},
 }
+
+var errAdminsOnly = errors.New("admins only")
 
 var errLinkScope = errors.New("outside the link's scope")
 
@@ -92,6 +97,11 @@ func (s *Server) linkUser(ctx context.Context, tok string, r *http.Request) (*st
 	}
 	if !linkAllows(strings.Fields(in.Scope), r) {
 		return nil, "", errLinkScope
+	}
+	// The box-wide read is for admins of Core only (Core refuses the token
+	// to anyone else; this is the second lock).
+	if r.URL.Path == homelabPath && in.User.Role != "admin" {
+		return nil, "", errAdminsOnly
 	}
 	u, err := s.coreIdentityUser(ctx, in)
 	return u, in.App.Slug, err

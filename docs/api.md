@@ -93,7 +93,10 @@ Pocket Move can copy your sources, channels, rules and alerts out and bring them
 ## Pocket Core
 
 Offers `alerts:read` (`/dashboard /alerts /alerts/{id} /sources /day/{date}`) and `alerts:write` (`POST /alerts` — the
-acting app becomes the source). Category `System`; the capabilities (docs/capabilities.md in pocket-homelab-core), each
+acting app becomes the source), and the admin-only `homelab:admin-read` (`GET /pocket/homelab?since=`: per day and source, the
+alerts that came into **admins'** inboxes and how many were urgent, plus each one's time and importance; no title, body, tag,
+address or anything from a member's inbox; Pocket Core issues the scope only for an admin and Alerts checks the role again;
+docs/homelab.md in pocket-homelab-core). Category `System`; the capabilities (docs/capabilities.md in pocket-homelab-core), each
 its own link scope and read-only, as the person the caller acts for:
 
 | Call | Scope | What |

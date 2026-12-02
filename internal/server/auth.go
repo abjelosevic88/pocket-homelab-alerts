@@ -36,6 +36,10 @@ func actorID(ctx context.Context) int64 {
 func (s *Server) requireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		u, app, err := s.resolveAuth(r)
+		if errors.Is(err, errAdminsOnly) {
+			writeErr(w, http.StatusForbidden, "admins only")
+			return
+		}
 		if errors.Is(err, errLinkScope) {
 			writeErr(w, http.StatusForbidden, "this Pocket Core link does not cover "+r.Method+" "+r.URL.Path)
 			return
